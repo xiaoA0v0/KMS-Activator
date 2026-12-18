@@ -5,7 +5,10 @@
   <img src="https://img.shields.io/badge/Office-2010%20~%20LTSC%202024%20(VL)-D83B01" alt="Office">
   <img src="https://img.shields.io/badge/Script-Batch%20%2B%20PowerShell-5391FE?logo=powershell&logoColor=white" alt="PowerShell">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+  <a href="https://github.com/xiaoA0v0/KMS-Activator"><img src="https://img.shields.io/badge/Author-by%20fanzhengwei-blueviolet?logo=github" alt="Author"></a>
 </p>
+
+> 项目地址：[https://github.com/xiaoA0v0/KMS-Activator](https://github.com/xiaoA0v0/KMS-Activator) · **by fanzhengwei**
 
 单文件、零依赖、双击即用的 **Windows 与 Office KMS 自动激活工具**。打开后通过交互菜单或命令行参数即可选择激活 Windows 或 Office，工具会自动识别当前系统/Office 版本、匹配微软官方 [GVLK 密钥](https://learn.microsoft.com/zh-cn/windows-server/get-started/kms-client-activation-keys) 并连接 KMS 服务器完成激活。
 
@@ -30,6 +33,7 @@
 ```text
   ==================================================================
   |                KMS 激活工具  (Windows & Office)                |
+  |   by fanzhengwei | https://github.com/xiaoA0v0/KMS-Activator   |
   ==================================================================
 
       当前系统    : Windows 11 Pro [25H2 (26200.9974)]
@@ -104,3 +108,5 @@ KMS-Activator.cmd /check
 ## 📄 开源协议
 
 本项目基于 [MIT License](./LICENSE) 开源，所有内置产品密钥均来自微软官方文档公开的 KMS 客户端安装密钥（GVLK）。
+
+项目主页：[https://github.com/xiaoA0v0/KMS-Activator](https://github.com/xiaoA0v0/KMS-Activator) · by fanzhengwei

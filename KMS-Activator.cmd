@@ -1,7 +1,7 @@
 <# : KMS-Activator  (Batch + PowerShell hybrid script, double-click to run)
 @echo off
 setlocal
-title KMS Activator
+title KMS Activator - by fanzhengwei
 set "KMS_SELF=%~f0"
 set "KMS_ARGS=%*"
 fltmc >nul 2>&1 || (
@@ -16,7 +16,9 @@ exit /b %errorlevel%
 # =============================================================================
 #  KMS 激活工具 -- 自动识别 Windows / Office 版本并匹配官方 GVLK
 # -----------------------------------------------------------------------------
-#  GVLK 来源 : Microsoft Learn《KMS 客户端激活和产品密钥》《Office 的 GVLK》
+#  作者       : by fanzhengwei
+#  项目地址   : https://github.com/xiaoA0v0/KMS-Activator
+#  GVLK 来源  : Microsoft Learn《KMS 客户端激活和产品密钥》《Office 的 GVLK》
 #  支持系统   : Windows 7 / 8 / 8.1 / 10 / 11，Server 2008 R2 ~ 2025
 #  支持套件   : Office 2010 / 2013 / 2016 / 2019 / LTSC 2021 / LTSC 2024 (VL)
 # =============================================================================
@@ -30,7 +32,7 @@ $Config = @{
 # =============================================================================
 
 $ErrorActionPreference = 'Stop'
-try { $Host.UI.RawUI.WindowTitle = 'KMS 激活工具 - Windows & Office' } catch { }
+try { $Host.UI.RawUI.WindowTitle = 'KMS 激活工具 - Windows & Office (by fanzhengwei)' } catch { }
 
 $WinAppId     = '55c92734-d682-4d71-983e-d6ec3f16059f'
 $OfficeAppIds = @('0ff1ce15-a989-479d-af46-f275c6370663', '59a52881-a989-479d-af46-f275c6370663')
@@ -403,10 +405,14 @@ function Write-KV([string]$Key, $Value, [string]$ValColor = 'White', [int]$KeyWi
 function Show-Banner {
     $border = '=' * $script:LineWidth
     $title1 = Center-Display 'KMS 激活工具  (Windows & Office)' ($script:LineWidth - 2)
+    $title2 = Center-Display 'by fanzhengwei | https://github.com/xiaoA0v0/KMS-Activator' ($script:LineWidth - 2)
     Write-Host ''
     Write-Host ('  ' + $border) -ForegroundColor DarkCyan
     Write-Host '  |' -ForegroundColor DarkCyan -NoNewline
     Write-Host $title1 -ForegroundColor Cyan -NoNewline
+    Write-Host '|' -ForegroundColor DarkCyan
+    Write-Host '  |' -ForegroundColor DarkCyan -NoNewline
+    Write-Host $title2 -ForegroundColor Gray -NoNewline
     Write-Host '|' -ForegroundColor DarkCyan
     Write-Host ('  ' + $border) -ForegroundColor DarkCyan
 }
