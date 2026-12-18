@@ -1,0 +1,121 @@
+name: Release KMS-Activator
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布版本标签（例如 v1.0.1）'
+        required: true
+        default: 'v1.0.1'
+      title:
+        description: 'Release 标题（留空默认使用标签名）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_TITLE: ${{ inputs.title }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+            TITLE="${INPUT_TITLE:-$TAG}"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+            TITLE="$TAG"
+          else
+            TAG="v1.0.1"
+            TITLE="v1.0.1 - 新增项目链接与作者署名 (by fanzhengwei)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+
+      - name: Check if release already exists
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists, skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package release assets
+        if: steps.check.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p dist
+          python3 - <<'PY'
+          from pathlib import Path
+          src = Path("KMS-Activator.cmd").read_text(encoding="utf-8")
+          src = src.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n")
+          Path("dist/KMS-Activator.cmd").write_bytes(src.encode("utf-8"))
+          readme = Path("README.md").read_text(encoding="utf-8")
+          readme = readme.replace("\r\n", "\n").replace("\r", "\n")
+          Path("dist/README.md").write_bytes(readme.encode("utf-8"))
+          PY
+          (cd dist && zip -9 "KMS-Activator_${TAG}.zip" KMS-Activator.cmd README.md)
+          ls -la dist
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          if [ "$TAG" = "v1.0.1" ]; then
+            cat > release_notes.md <<'EOF'
+          ## 🎉 KMS-Activator v1.0.1 更新说明
+
+          本次更新在 `KMS-Activator.cmd` 中新增了项目主页链接与作者署名信息：
+
+          - 顶部界面横幅（Banner）新增 `by fanzhengwei | https://github.com/xiaoA0v0/KMS-Activator`
+          - 窗口标题与脚本顶部注释同步补充项目地址与作者署名（`by fanzhengwei`）
+          - `README.md` 同步更新项目链接、作者标识及主菜单预览图
+
+          ### 📦 下载说明
+          - **KMS-Activator.cmd**：单文件脚本，下载后直接双击即可运行。
+          - **KMS-Activator_v1.0.1.zip**：完整压缩包（含 `KMS-Activator.cmd` 与说明文档 `README.md`）。
+
+          项目地址：[https://github.com/xiaoA0v0/KMS-Activator](https://github.com/xiaoA0v0/KMS-Activator) · by fanzhengwei
+          EOF
+            gh release create "$TAG" \
+              "dist/KMS-Activator.cmd" \
+              "dist/KMS-Activator_${TAG}.zip" \
+              --title "$TITLE" \
+              --notes-file release_notes.md \
+              --latest
+          else
+            gh release create "$TAG" \
+              "dist/KMS-Activator.cmd" \
+              "dist/KMS-Activator_${TAG}.zip" \
+              --title "$TITLE" \
+              --generate-notes \
+              --latest
+          fi
